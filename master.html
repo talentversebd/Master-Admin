@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>TVBD Master Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Hind Siliguri",sans-serif;background:#0d0f14;color:#e9ecf3;line-height:1.6}
+main{max-width:760px;margin:auto;padding:20px 16px 80px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:18px;margin:36px 0 0;color:#9ab8ff;border-bottom:1px solid #26304a;padding-bottom:6px}
+label{display:block;margin:16px 0 4px;font-weight:600}
+small{display:block;color:#a3abc0;margin-bottom:4px}
+input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #3a4666;background:#1a2030;color:#fff;font:inherit}
+button{padding:11px 16px;border:0;border-radius:99px;background:#7aa5ff;color:#0a1020;font:700 15px system-ui;cursor:pointer}
+button.ghost{background:#26304a;color:#e9ecf3}
+button.red{background:#ff7a7a;color:#200}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lock{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;color:#ffd27a;margin:0;cursor:pointer;white-space:nowrap}
+.lock input{width:18px;height:18px;padding:0}
+.fh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:16px}
+.fh label{margin:0}
+.card{background:#141926;border:1px solid #26304a;border-radius:12px;padding:12px;margin-top:10px}
+.thumb{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid #3a4666;background:#1a2030;flex:none}
+#msg{position:sticky;top:0;z-index:5;background:#0d0f14;padding:8px 0;margin:0;border-bottom:1px solid #26304a}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0d0f14ee;border-top:1px solid #26304a;padding:10px 16px;display:flex;gap:10px;justify-content:center}
+.bar button{flex:1;max-width:300px}
+</style>
+</head>
+<body>
+<main>
+<h1>🛠 TVBD Master Admin</h1>
+<p id="msg" role="status">লোড হচ্ছে...</p>
+
+<form id="login" hidden>
+<label for="user">Owner Email</label><input id="user" type="email" autocomplete="username" required>
+<label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+<p><button>Log In</button></p>
+</form>
+
+<div id="app" hidden>
+<div class="row" style="margin-top:10px">
+<select id="who" style="flex:1;min-width:200px"></select>
+<button type="button" class="ghost" id="load">Load</button>
+<button type="button" class="ghost" id="out">Log Out</button>
+</div>
+<small>নতুন সদস্য? নিচের বক্সে আইডি লিখে (ছোট হাতের ইংরেজি, যেমন: rahim) Load চাপুন।</small>
+<input id="newid" placeholder="নতুন member id (ঐচ্ছিক)" pattern="[a-z0-9\-]{2,30}">
+
+<form id="f" hidden>
+<small style="margin-top:14px">🔒 টিক দিলে ওই অংশ সদস্য নিজের admin থেকে বদলাতে পারবে না। আপনি সবসময় সব বদলাতে পারবেন।</small>
+
+<h2>মূল তথ্য</h2>
+<div class="fh"><label for="name">নাম</label><label class="lock"><input type="checkbox" data-lock="name">🔒 Lock</label></div><input id="name" required>
+<div class="fh"><label for="role">পদ</label><label class="lock"><input type="checkbox" data-lock="role">🔒 Lock</label></div><input id="role">
+
+<div class="fh"><label>প্রোফাইল ছবি</label><label class="lock"><input type="checkbox" data-lock="photo">🔒 Lock</label></div>
+<div class="row card"><img id="photoPrev" class="thumb" alt="" hidden>
+<div style="flex:1;min-width:180px"><input type="file" id="photoFile" accept="image/*"><input id="photo" placeholder="ছবির লিংক / ফাইলের নাম (আপলোড করলে নিজে বসবে)" style="margin-top:8px"></div>
+<button type="button" class="red" id="photoClr">মুছুন</button></div>
+
+<div class="fh"><label for="tagline">Home-এর ছোট বাক্য</label><label class="lock"><input type="checkbox" data-lock="tagline">🔒 Lock</label></div><input id="tagline">
+<div class="fh"><label for="about">About</label><label class="lock"><input type="checkbox" data-lock="about">🔒 Lock</label></div><textarea id="about" rows="5"></textarea>
+
+<div class="fh"><label>CV (PDF)</label><label class="lock"><input type="checkbox" data-lock="cv">🔒 Lock</label></div>
+<div class="card"><input type="file" id="cvFile" accept="application/pdf"><small style="margin-top:6px">PDF আপলোডে Firebase Storage লাগে। না চালু থাকলে নিচে লিংক বা ফাইলের নাম দিন।</small><input id="cv"></div>
+
+<div class="fh"><label for="stats">Home-এর সংখ্যা (সর্বোচ্চ ৪টি)</label><label class="lock"><input type="checkbox" data-lock="stats">🔒 Lock</label></div><small>সংখ্যা | লেখা</small><textarea id="stats" rows="3"></textarea>
+
+<h2>TalentVerse Bangladesh</h2>
+<div class="fh"><label>TVBD তথ্য (পদ / বিভাগ / বর্ণনা)</label><label class="lock"><input type="checkbox" data-lock="tvbd">🔒 Lock</label></div>
+<input id="tvRole" placeholder="পদ"><input id="tvDept" placeholder="বিভাগ" style="margin-top:8px"><textarea id="tvDesc" rows="3" placeholder="বর্ণনা" style="margin-top:8px"></textarea>
+<div class="fh"><label for="experience">অভিজ্ঞতা</label><label class="lock"><input type="checkbox" data-lock="experience">🔒 Lock</label></div><small>সাল | পদ/প্রতিষ্ঠান | বিবরণ</small><textarea id="experience" rows="3"></textarea>
+
+<h2>অন্যান্য সেকশন</h2>
+<div class="fh"><label for="education">Education</label><label class="lock"><input type="checkbox" data-lock="education">🔒 Lock</label></div><small>সাল | প্রতিষ্ঠান | বিবরণ</small><textarea id="education" rows="4"></textarea>
+<div class="fh"><label for="projects">Projects / Work</label><label class="lock"><input type="checkbox" data-lock="projects">🔒 Lock</label></div><small>নাম | বিবরণ | লিংক</small><textarea id="projects" rows="4"></textarea>
+<div class="fh"><label for="skills">Skills</label><label class="lock"><input type="checkbox" data-lock="skills">🔒 Lock</label></div><small>প্রতি লাইনে একটি</small><textarea id="skills" rows="4"></textarea>
+<div class="fh"><label for="achievements">Achievements</label><label class="lock"><input type="checkbox" data-lock="achievements">🔒 Lock</label></div><small>সাল | অর্জন | বিবরণ</small><textarea id="achievements" rows="4"></textarea>
+<div class="fh"><label for="testimonials">Testimonials</label><label class="lock"><input type="checkbox" data-lock="testimonials">🔒 Lock</label></div><small>মন্তব্য | নাম | পরিচয়</small><textarea id="testimonials" rows="4"></textarea>
+
+<div class="fh"><label>Gallery (ছবি)</label><label class="lock"><input type="checkbox" data-lock="gallery">🔒 Lock</label></div>
+<div class="card"><input type="file" id="galFile" accept="image/*" multiple><div id="gal"></div></div>
+
+<h2>Contact</h2>
+<div class="fh"><label>Contact তথ্য</label><label class="lock"><input type="checkbox" data-lock="contact">🔒 Lock</label></div>
+<input id="email" type="email" placeholder="Email"><input id="phone" placeholder="Phone" style="margin-top:8px"><input id="whatsapp" placeholder="WhatsApp 8801XXXXXXXXX" style="margin-top:8px">
+<input id="facebook" placeholder="Facebook লিংক" style="margin-top:8px"><input id="linkedin" placeholder="LinkedIn লিংক" style="margin-top:8px"><input id="instagram" placeholder="Instagram লিংক" style="margin-top:8px"><input id="youtube" placeholder="YouTube লিংক" style="margin-top:8px"><input id="x" placeholder="X লিংক" style="margin-top:8px">
+
+<h2>Section সাজানো</h2>
+<div class="fh"><small>↑ ↓ ক্রম, টিক = দেখাবে</small><label class="lock"><input type="checkbox" data-lock="layout">🔒 Lock</label></div>
+<div id="layout"></div>
+
+<h2>ওয়েবসাইটের যেকোনো লেখা বদলান</h2>
+<small>প্রতি লাইনে একটি: <b>এখন যা লেখা আছে | যা দেখাতে চান</b> — যেমন: Personal Portfolio | Official Portfolio। লেখাটা হুবহু মিলতে হবে (একটা সম্পূর্ণ লেখা)। এটা শুধু আপনি বদলাতে পারবেন।</small>
+<textarea id="texts" rows="5"></textarea>
+
+<h2>সদস্যের নিজস্ব লগইন (ঐচ্ছিক)</h2>
+<small>সদস্য নিজে edit করবে চাইলে Firebase Authentication-এ তার Email/Password অ্যাকাউন্ট বানিয়ে তার User UID এখানে দিন (প্রতি লাইনে একটি)। খালি থাকলে শুধু আপনি edit করতে পারবেন।</small>
+<textarea id="editors" rows="2"></textarea>
+</form>
+</div>
+</main>
+<div class="bar" id="bar" hidden><button id="save" form="f">💾 Save</button></div>
+
+<script type="module">
+const $=i=>document.getElementById(i);
+const say=t=>$("msg").textContent=t;
+/* সদস্যের আইডি — নতুন সদস্য এলে এখানে যোগ করুন (বা উপরের বক্সে লিখুন) */
+const MEMBERS=["rihan","fatema","sanjida","sadikah","sajin","adrib"];
+const text=["name","role","photo","tagline","about","cv"];
+const links=["email","phone","whatsapp","facebook","linkedin","instagram","youtube","x"];
+const SECS=[["about","About"],["education","Education"],["experience","Organization & Experience"],["projects","Projects & Work"],["skills","Skills"],["achievements","Achievements"],["gallery","Gallery"],["testimonials","Testimonials"],["contact","Contact"]];
+const LISTS={education:[["year","title","note"],"title"],achievements:[["year","title","note"],"title"],experience:[["year","title","note"],"title"],projects:[["title","note","link"],"title"],testimonials:[["quote","name","role"],"quote"],stats:[["value","label"],"value"]};
+let LAY=[],GAL=[],ORIG={},CUR="";
+MEMBERS.forEach(m=>{const o=document.createElement("option");o.value=o.textContent=m;$("who").append(o)});
+
+function drawLayout(){
+  const box=$("layout");box.textContent="";
+  LAY.forEach((x,i)=>{
+    const row=document.createElement("div");row.className="card row";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=x.show;cb.style.cssText="width:22px;height:22px";cb.onchange=()=>x.show=cb.checked;
+    const nm=document.createElement("span");nm.textContent=SECS.find(s=>s[0]===x.id)[1];nm.style.cssText="flex:1;font-weight:600";
+    const mk=(t,d)=>{const b=document.createElement("button");b.type="button";b.className="ghost";b.textContent=t;b.disabled=(d<0&&i===0)||(d>0&&i===LAY.length-1);b.onclick=()=>{const j=i+d;[LAY[i],LAY[j]]=[LAY[j],LAY[i]];drawLayout()};return b};
+    row.append(cb,nm,mk("↑",-1),mk("↓",1));box.append(row);
+  });
+}
+function drawGal(){
+  const box=$("gal");box.textContent="";
+  GAL.forEach((g,i)=>{
+    const row=document.createElement("div");row.className="row";row.style.marginTop="10px";
+    const im=document.createElement("img");im.className="thumb";im.alt="";im.src=g.src;
+    const cap=document.createElement("input");cap.value=g.caption||"";cap.placeholder="ক্যাপশন";cap.style.flex="1";cap.oninput=()=>g.caption=cap.value;
+    const mk=(t,fn,c)=>{const b=document.createElement("button");b.type="button";b.className=c||"ghost";b.textContent=t;b.onclick=fn;return b};
+    row.append(im,cap,mk("↑",()=>{if(i){[GAL[i],GAL[i-1]]=[GAL[i-1],GAL[i]];drawGal()}}),mk("↓",()=>{if(i<GAL.length-1){[GAL[i],GAL[i+1]]=[GAL[i+1],GAL[i]];drawGal()}}),mk("✕",()=>{GAL.splice(i,1);drawGal()},"red"));
+    box.append(row);
+  });
+}
+function showPhoto(){const v=$("photo").value.trim(),im=$("photoPrev");const ok=/^(https?:|data:image)/.test(v);im.hidden=!ok;if(ok)im.src=v}
+$("photo").oninput=showPhoto;$("photoClr").onclick=()=>{$("photo").value="";showPhoto()};
+
+function fill(m){
+  text.forEach(k=>$(k).value=m[k]||"");showPhoto();
+  links.forEach(k=>$(k).value=m.contact?.[k]||"");
+  $("tvRole").value=m.tvbd?.role||"";$("tvDept").value=m.tvbd?.department||"";$("tvDesc").value=m.tvbd?.description||"";
+  $("skills").value=(m.skills||[]).join("\n");
+  const ids=SECS.map(s=>s[0]),saved=(m.layout&&Array.isArray(m.layout.order)?m.layout.order:[]).filter(x=>ids.includes(x)),hid=m.layout&&Array.isArray(m.layout.hidden)?m.layout.hidden:[];
+  LAY=[...new Set([...saved,...ids])].map(id=>({id,show:!hid.includes(id)}));drawLayout();
+  GAL=(m.gallery||[]).map(g=>({src:g.src||"",caption:g.caption||""}));drawGal();
+  Object.entries(LISTS).forEach(([k,[keys]])=>$(k).value=(m[k]||[]).map(x=>keys.map(c=>x[c]||"").join(" | ").replace(/(\s*\|\s*)+$/,"")).join("\n"));
+  $("texts").value=(m.texts||[]).map(t=>t.from+" | "+t.to).join("\n");
+  $("editors").value=(m.editors||[]).join("\n");
+  const L=Array.isArray(m.locked)?m.locked:[];
+  document.querySelectorAll("[data-lock]").forEach(c=>c.checked=L.includes(c.dataset.lock));
+}
+const lines=k=>$(k).value.split("\n").map(s=>s.trim()).filter(Boolean);
+function read(){
+  const d=Object.assign({},ORIG,{contact:{}});
+  text.forEach(k=>d[k]=$(k).value.trim());
+  links.forEach(k=>d.contact[k]=$(k).value.trim());
+  d.tvbd={role:$("tvRole").value.trim(),department:$("tvDept").value.trim(),description:$("tvDesc").value.trim()};
+  d.skills=lines("skills");
+  d.layout={order:LAY.map(x=>x.id),hidden:LAY.filter(x=>!x.show).map(x=>x.id)};
+  d.gallery=GAL.filter(g=>g.src).map(g=>({src:g.src,caption:(g.caption||"").trim()}));
+  Object.entries(LISTS).forEach(([k,[keys,single]])=>d[k]=lines(k).map(l=>{
+    const p=l.split("|").map(s=>s.trim()),o={};keys.forEach(c=>o[c]="");
+    if(p.length===1){o[single]=p[0];return o}
+    keys.forEach((c,i)=>o[c]=i===keys.length-1?p.slice(i).join(" | "):(p[i]||""));return o;
+  }));
+  d.texts=lines("texts").map(l=>{const i=l.indexOf("|");return i<0?null:{from:l.slice(0,i).trim(),to:l.slice(i+1).trim()}}).filter(t=>t&&t.from);
+  d.editors=lines("editors");
+  d.locked=[...document.querySelectorAll("[data-lock]:checked")].map(c=>c.dataset.lock);
+  return d;
+}
+/* ছবি ছোট করে JPEG বানায় */
+function shrink(file,max,q){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);c.toBlob(b=>b?res({blob:b,canvas:c}):rej(new Error("compress")),"image/jpeg",q)};
+    im.onerror=()=>rej(new Error("ছবি পড়া যায়নি"));im.src=u;
+  });
+}
+const toDataUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+let ST=null;
+async function putFile(blob,name,type){
+  if(!ST)throw new Error("no storage");
+  const r=ST.ref(ST.st,"portfolio/"+CUR+"/"+name);
+  await ST.uploadBytes(r,blob,{contentType:type});
+  return ST.getDownloadURL(r);
+}
+async function uploadImage(file,max){
+  say("ছবি আপলোড হচ্ছে...");
+  const {blob}=await shrink(file,max,.85);
+  try{return await putFile(blob,Date.now()+"-"+Math.random().toString(36).slice(2,6)+".jpg","image/jpeg")}
+  catch(e){
+    /* Storage না থাকলে ছোট করে সরাসরি ডাটাবেসে রাখি */
+    let q=.8,m=Math.min(max,900),r=await shrink(file,m,q);
+    while(r.blob.size>110000&&q>.4){q-=.1;r=await shrink(file,m,q)}
+    if(r.blob.size>140000){m=600;r=await shrink(file,m,.6)}
+    say("ℹ️ Storage চালু নেই — ছবি ছোট করে ডাটাবেসে রাখা হলো।");
+    return toDataUrl(r.blob);
+  }
+}
+$("photoFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$("photo").value=await uploadImage(f,900);showPhoto();say("✅ ছবি যুক্ত হয়েছে। Save চাপুন।")}catch(err){say("❌ "+err.message)}e.target.value=""};
+$("galFile").onchange=async e=>{for(const f of e.target.files){try{GAL.push({src:await uploadImage(f,1400),caption:""});drawGal()}catch(err){say("❌ "+err.message)}}say("✅ ছবি যুক্ত হয়েছে। Save চাপুন।");e.target.value=""};
+$("cvFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  if(f.size>5*1024*1024){say("❌ PDF ৫MB-এর বেশি");return}
+  try{say("CV আপলোড হচ্ছে...");$("cv").value=await putFile(f,"cv-"+Date.now()+".pdf","application/pdf");say("✅ CV যুক্ত হয়েছে। Save চাপুন।")}
+  catch(err){say("❌ CV আপলোড হয়নি (Storage চালু আছে?) — লিংক দিন। "+(err.code||""))}
+  e.target.value=""};
+
+try{
+  const {firebaseConfig,SDK}=await import("./firebase-config.js");
+  const [{initializeApp},au,fs]=await Promise.all(["app","auth","firestore"].map(n=>import(SDK+"firebase-"+n+".js")));
+  const app=initializeApp(firebaseConfig),auth=au.getAuth(app),db=fs.getFirestore(app);
+  import(SDK+"firebase-storage.js").then(s=>{const st=s.getStorage(app);ST={st,ref:s.ref,uploadBytes:s.uploadBytes,getDownloadURL:s.getDownloadURL}}).catch(()=>{});
+  $("login").onsubmit=async e=>{e.preventDefault();say("লগইন হচ্ছে...");
+    try{await au.signInWithEmailAndPassword(auth,$("user").value,$("pass").value);$("pass").value=""}catch(err){say("লগইন হয়নি: "+err.code)}};
+  $("out").onclick=()=>au.signOut(auth);
+  async function load(id){
+    CUR=id;$("f").hidden=true;$("bar").hidden=true;say("লোড হচ্ছে: "+id+" ...");
+    try{const s=await fs.getDoc(fs.doc(db,"portfolios",id));ORIG=s.exists()?s.data():{};fill(ORIG);
+      $("f").hidden=false;$("bar").hidden=false;say(s.exists()?"✏️ "+id+" — বদলে Save চাপুন।":"🆕 "+id+" — এখনো ডাটা নেই, ভরে Save চাপুন।")}
+    catch(err){say("লোড হয়নি: "+err.code)}
+  }
+  $("load").onclick=()=>{const n=$("newid").value.trim().toLowerCase();let id=$("who").value;
+    if(n){if(!/^[a-z0-9\-]{2,30}$/.test(n)){say("আইডি শুধু a-z, 0-9, - (২-৩০ অক্ষর)");return}id=n}load(id)};
+  $("f").onsubmit=async e=>{e.preventDefault();$("save").disabled=true;say("Save হচ্ছে...");
+    try{const d=read();
+      if(JSON.stringify(d).length>900000){say("❌ ডাটা অনেক বড় (ছবি কমান বা Storage চালু করুন)");$("save").disabled=false;return}
+      await fs.setDoc(fs.doc(db,"portfolios",CUR),d);ORIG=d;say("✅ Save হয়েছে: "+CUR)}
+    catch(err){say("❌ Save হয়নি: "+err.code+" (Firestore Rules-এ এই আইডি আছে? আপনি owner?)")}
+    $("save").disabled=false;scrollTo(0,0)};
+  au.onAuthStateChanged(auth,u=>{$("login").hidden=!!u;$("app").hidden=!u;if(!u){$("bar").hidden=true;say("Owner অ্যাকাউন্টে লগইন করুন।")}else say("সদস্য বেছে Load চাপুন।")});
+}catch(err){say("Firebase লোড হয়নি। ইন্টারনেট দেখে রিফ্রেশ করুন।");console.error(err)}
+</script>
+</body>
+</html>
